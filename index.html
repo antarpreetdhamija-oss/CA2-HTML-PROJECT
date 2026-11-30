@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><title>CampusEvents LPU — Event &amp; Seat Booking Portal</title></title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-dot">CE</div>
+        <div>
+          CampusEvents LPU
+          <small>Student Event &amp; Live Seat Portal</small>
+        </div>
+      </div>
+
+      <nav class="nav-links">
+        <button class="nav-btn active" id="nav-explorePage" onclick="showPage('explorePage')">Explore Events</button>
+        <button class="nav-btn" id="nav-passesPage" onclick="showPage('passesPage')">
+          My Passes <span class="badge-pill" id="passBadge">0</span>
+        </button>
+        <button class="nav-btn" id="nav-organizerPage" onclick="showPage('organizerPage')">Organizer Desk</button>
+        <button class="nav-btn" id="nav-faqPage" onclick="showPage('faqPage')">Guidelines &amp; FAQ</button>
+      </nav>
+    </div>
+  </header>
+
+ 
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <h1>Campus Event Management &amp; Registration Portal</h1>
+        <p>Check real-time auditorium seat counts, prevent double bookings, and print confirmation slips for gate entry and Duty Leave.</p>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box"><span>Active Events</span><strong id="statTotalEvents">0</strong></div>
+        <div class="stat-box"><span>Open Seats</span><strong id="statOpenSeats">0</strong></div>
+        <div class="stat-box"><span>Booked Seats</span><strong id="statBookedSeats">0</strong></div>
+        <div class="stat-box"><span>Housefull</span><strong id="statHousefull">0</strong></div>
+      </div>
+    </div>
+  </section>
+
+  
+  <main class="container">
+
+    
+    <section id="explorePage" class="page-section active">
+      <div class="toolbar">
+        <input type="text" id="searchBox" class="search-input" placeholder="Search by event name, club, or venue..." oninput="renderEvents()" />
+        <div class="cat-pills" id="categoryPills">
+          <button class="pill-btn active" onclick="setCategory('All', this)">All</button>
+          <button class="pill-btn" onclick="setCategory('Tech & Coding', this)">Tech &amp; Coding</button>
+          <button class="pill-btn" onclick="setCategory('Cultural', this)">Cultural</button>
+          <button class="pill-btn" onclick="setCategory('Workshop', this)">Workshop</button>
+          <button class="pill-btn" onclick="setCategory('Sports & E-Sports', this)">Sports &amp; E-Sports</button>
+        </div>
+      </div>
+      <div class="cards-grid" id="eventsContainer"></div>
+    </section>
+
+    
+    <section id="passesPage" class="page-section">
+      <div class="section-head">
+        <h2>My Registered Passes &amp; Entry Slips</h2>
+        <input type="text" id="passSearchInput" class="search-input" style="max-width: 260px;" placeholder="Filter by 8-digit Reg. No..." oninput="renderPasses()" />
+      </div>
+      <div class="cards-grid" id="passesContainer"></div>
+    </section>
+
+   
+    <section id="organizerPage" class="page-section">
+      <div class="section-head">
+        <h2>Student Club &amp; Organizer Console</h2>
+        <button class="btn btn-outline btn-sm" onclick="resetDemoData()">Reset Demo Data</button>
+      </div>
+      <div class="split-grid">
+        <form class="panel" id="newEventForm" onsubmit="addNewEvent(event)">
+          <h3 style="margin-bottom: 14px;">Publish New Campus Event</h3>
+          <div class="form-group">
+            <label>Event Title *</label>
+            <input type="text" id="evTitle" required placeholder="e.g., DEVSTORM 24h Hackathon" />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Category *</label>
+              <select id="evCategory">
+                <option value="Tech & Coding">Tech &amp; Coding</option>
+                <option value="Cultural">Cultural</option>
+                <option value="Workshop">Workshop</option>
+                <option value="Sports & E-Sports">Sports &amp; E-Sports</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Seat Limit *</label>
+              <input type="number" id="evSeats" min="5" max="1000" required placeholder="60" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Date *</label>
+              <input type="date" id="evDate" required />
+            </div>
+            <div class="form-group">
+              <label>Time *</label>
+              <input type="text" id="evTime" required placeholder="10:00 AM" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Campus Venue *</label>
+            <select id="evVenue">
+              <option value="Block 34 Auditorium">Block 34 Auditorium</option>
+              <option value="Shanti Devi Mittal Auditorium">Shanti Devi Mittal Auditorium</option>
+              <option value="Baldev Raj Mittal Unipolis">Baldev Raj Mittal Unipolis</option>
+              <option value="Block 55 Lab 204">Block 55 Lab 204</option>
+            </select>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Organizing Club *</label>
+              <input type="text" id="evClub" required placeholder="Coding Ninjas LPU" />
+            </div>
+            <div class="form-group">
+              <label>Student Coordinator *</label>
+              <input type="text" id="evCoord" required placeholder="Rohan Verma (98140-XXXXX)" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Eligibility &amp; Rules *</label>
+            <input type="text" id="evRules" required placeholder="Open to all B.Tech / BCA students" />
+          </div>
+          <div class="form-group">
+            <label>Description &amp; Schedule *</label>
+            <textarea id="evDesc" rows="2" required placeholder="Brief summary of rounds, speakers, and prizes..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Publish Event</button>
+        </form>
+
+        <div class="panel">
+          <h3 style="margin-bottom: 12px;">Live Seat Control &amp; Roster</h3>
+          <div class="table-wrap" style="margin-bottom: 22px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Event &amp; Club</th>
+                  <th>Booked / Total</th>
+                  <th>Seat Limit</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminEventsTable"></tbody>
+            </table>
+          </div>
+          <h4 style="margin-bottom: 9px;">Registered Students</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pass ID</th>
+                  <th>Student Name</th>
+                  <th>Reg. No.</th>
+                  <th>Branch</th>
+                  <th>Event</th>
+                </tr>
+              </thead>
+              <tbody id="rosterTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section id="faqPage" class="page-section">
+      <div class="section-head">
+        <h2>Student Participation Guidelines &amp; FAQ</h2>
+      </div>
+      <div id="faqList">
+        <div class="faq-item open">
+          <button class="faq-question" onclick="toggleFaq(this)">1. Can I register twice for the same event? <span>+</span></button>
+          <div class="faq-answer">No. Our portal checks your 8-digit University Registration Number against each event's participant list and blocks duplicate registrations so every student gets a fair chance.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">2. How do I claim Duty Leave (DL) after attending? <span>+</span></button>
+          <div class="faq-answer">Open the "My Passes" tab, click "View &amp; Print Slip", and get your printed confirmation pass stamped at the venue registration desk. Duty Leave is uploaded on UMS within 3 working days.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">3. What happens when an event shows "Housefull"? <span>+</span></button>
+          <div class="faq-answer">Once booked seats equal the venue seat limit, registration automatically locks to prevent over-booking. If another student cancels their seat, it immediately opens back up in real time.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">4. How can student clubs list a new event here? <span>+</span></button>
+          <div class="faq-answer">Club coordinators can switch to the "Organizer Desk" tab, fill in the approved venue, date, seat cap, and coordinator details, and publish the event immediately.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+ 
+  <div class="modal-backdrop" id="registerModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="regModalHeading">Book Your Event Seat</h3>
+        <button class="modal-close" onclick="closeModal('registerModal')">&times;</button>
+      </div>
+      <form id="bookingForm" onsubmit="registerStudent(event)">
+        <div class="modal-body">
+          <div class="error-banner" id="regError"></div>
+          <input type="hidden" id="regEventId" />
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="stuName" required placeholder="e.g., Ananya Sharma" />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Registration Number (8 Digits) *</label>
+              <input type="text" id="stuRegNo" maxlength="8" required placeholder="12604821" />
+            </div>
+            <div class="form-group">
+              <label>Department / School *</label>
+              <select id="stuBranch">
+                <option value="CSE">Computer Science (CSE)</option>
+                <option value="ECE">Electronics (ECE)</option>
+                <option value="MBA">Management (MBA)</option>
+                <option value="Design">School of Design</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label>University Email *</label>
+            <input type="email" id="stuEmail" required placeholder="ananya.12604821@lpu.in" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" onclick="closeModal('registerModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm Seat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="detailsModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="detTitle">Event Details</h3>
+        <button class="modal-close" onclick="closeModal('detailsModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="detBody"></div>
+      <div class="modal-foot" id="detFoot"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="slipModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Official Confirmation Slip</h3>
+        <button class="modal-close" onclick="closeModal('slipModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="slipContent"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeModal('slipModal')">Close</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand" style="margin-bottom: 8px;">
+            <div class="brand-dot">CE</div>
+            <div>CampusEvents LPU</div>
+          </div>
+          <p style="line-height: 1.6;">
+            Centralized campus event discovery, real-time seat tracking, and instant entry pass generation for Lovely Professional University student clubs.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Portal Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="#" onclick="showPage('explorePage'); window.scrollTo(0, 0); return false;">Home / Explore Events</a></li>
+            <li><a href="#" onclick="showPage('passesPage'); window.scrollTo(0, 0); return false;">My Registered Passes</a></li>
+            <li><a href="#" onclick="showPage('organizerPage'); window.scrollTo(0, 0); return false;">Organizer Desk</a></li>
+            <li><a href="#" onclick="showPage('faqPage'); window.scrollTo(0, 0); return false;">Guidelines &amp; FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Student Services</h4>
+          <ul class="footer-links">
+            <li><a href="#" onclick="comingSoon('UMS Duty Leave Sync'); return false;">UMS Duty Leave Sync</a></li>
+            <li><a href="#" onclick="comingSoon('Verify E-Certificate'); return false;">Verify E-Certificate</a></li>
+            <li><a href="#" onclick="comingSoon('Register a New Student Club'); return false;">Register a New Student Club</a></li>
+            <li><a href="#" onclick="comingSoon('Volunteer QR Scanner'); return false;">Volunteer QR Scanner</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Support &amp; Info</h4>
+          <ul class="footer-links">
+            <li><a href="#" onclick="comingSoon('DSW Helpdesk (Block 13)'); return false;">DSW Helpdesk (Block 13)</a></li>
+            <li><a href="#" onclick="comingSoon('Privacy & Data Policy'); return false;">Privacy &amp; Data Policy</a></li>
+            <li><a href="#" onclick="comingSoon('Campus Event Conduct'); return false;">Campus Event Conduct</a></li>
+            <li><a href="#" onclick="resetDemoData(); return false;">Reset Demo Data</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 CampusEvents LPU &bull; Division of Student Welfare &amp; CSE Project Team</span>
+        <span>Built with HTML5, CSS3 &amp; JavaScript</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+    
+</body>
+</html>
